@@ -18,19 +18,15 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Build Docker container and Heads firmware
+      - name: Build EOL_t480-hotp-maximized via docker_repro.sh
         run: |
-          docker build -t heads-builder -f docker/Dockerfile .
-          docker run --rm --privileged \
-            -v "$PWD":/heads -w /heads \
-            heads-builder \
-            make BOARD=t480-hotp-maximized -j$(nproc)
+          script -qefc "HEADS_DISABLE_USB=1 ./docker_repro.sh make BOARD=EOL_t480-hotp-maximized -j$(nproc)"
 
       - name: Upload Firmware Artifacts (ROM + Thunderbolt)
         uses: actions/upload-artifact@v4
         with:
           name: heads-t480-hotp-maximized
           path: |
-            build/x86/t480-hotp-maximized/*.rom
+            build/x86/EOL_t480-hotp-maximized/*.rom
             blobs/xx80/tb.bin
           if-no-files-found: error
