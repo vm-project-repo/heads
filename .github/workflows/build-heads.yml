@@ -1,0 +1,35 @@
+name: Build Heads for ThinkPad T480
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-t480:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/linuxboot/heads/docker-repro:latest
+      options: --privileged
+
+    steps:
+      - name: Checkout repository with full history and tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Free up disk space on GitHub Runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android
+          df -h
+
+      - name: Build t480-hotp-maximized
+        run: |
+          make BOARD=t480-hotp-maximized -j$(nproc)
+
+      - name: Upload Firmware Artifacts (ROM + Thunderbolt)
+        uses: actions/upload-artifact@v4
+        with:
+          name: heads-t480-hotp-maximized
+          path: |
+            build/x86/t480-hotp-maximized/*.rom
+            blobs/xx80/tb.bin
+          if-no-files-found: error
