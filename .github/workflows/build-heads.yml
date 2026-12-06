@@ -11,19 +11,24 @@ jobs:
       - name: Free up disk space on GitHub Runner
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android
+          sudo docker system prune -af || true
           df -h
 
       - name: Checkout repository with full history and tags
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      - name: Build EOL_t480-hotp-maximized via docker_repro.sh
+      - name: Build EOL_t480-hotp-maximized
+        env:
+          HEADS_DISABLE_USB: "1"
+          GIT_TERMINAL_PROMPT: "0"
         run: |
-          script -qefc "HEADS_DISABLE_USB=1 ./docker_repro.sh make BOARD=EOL_t480-hotp-maximized -j$(nproc)"
+          # Используем штатную переменную CPUS, как в .circleci/config.yml проекта
+          script -qefc "./docker_repro.sh make BOARD=EOL_t480-hotp-maximized CPUS=$(nproc) V=1"
 
       - name: Upload Firmware Artifacts (ROM + Thunderbolt)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: heads-t480-hotp-maximized
           path: |
